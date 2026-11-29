@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumbleworks — a physics sandbox</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1d2b3a; color: #f2f5f7; font-family: "Trebuchet MS", Verdana, sans-serif; }
+  #app { width: 960px; margin: 0 auto; }
+  header { display: flex; align-items: baseline; gap: 12px; padding: 8px 4px 4px; }
+  header h1 { font-size: 26px; letter-spacing: 1px; color: #ffd94d; }
+  header p { font-size: 13px; color: #b9c8d4; }
+  #toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    background: #26394d; border: 1px solid #3a526b; border-radius: 8px;
+    padding: 6px 8px; margin: 4px 0;
+  }
+  #toolbar .group-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #8fa9bd; margin: 0 2px 0 8px; }
+  #toolbar .group-label:first-child { margin-left: 0; }
+  #toolbar button {
+    font: 600 12px "Trebuchet MS", Verdana, sans-serif; color: #eaf2f7;
+    background: #3a526b; border: 1px solid #54708c; border-radius: 6px;
+    padding: 5px 9px; cursor: pointer;
+  }
+  #toolbar button:hover { background: #4a6a86; }
+  #toolbar button.active { background: #ffd94d; color: #233246; border-color: #ffd94d; }
+  #stage { position: relative; width: 960px; height: 540px; }
+  #game { display: block; width: 960px; height: 540px; border-radius: 8px; cursor: crosshair; touch-action: none; }
+  #bar {
+    display: flex; justify-content: space-between; gap: 12px;
+    font-size: 12px; color: #b9c8d4; padding: 6px 4px 10px;
+  }
+  #hint { color: #ffd94d; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>TUMBLEWORKS</h1>
+    <p>Build it. Drop it. Watch it tumble.</p>
+  </header>
+  <div id="toolbar"></div>
+  <div id="stage"><canvas id="game"></canvas></div>
+  <div id="bar"><span id="hint"></span><span id="status"></span></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
