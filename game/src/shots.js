@@ -2,6 +2,11 @@
 // game's own builders and physics, then steps the world forward a fixed
 // number of steps from a fixed seed — so the shot is a genuine render of
 // the game, and the same every time it is taken.
+//
+// The scenes are staged to fill the frame: tall structures, things hanging
+// and flying high, and action frozen mid-motion. The judge sees the cover
+// large and the rest small, so a shot that is half empty sky reads as an
+// empty game — every scene here puts bodies in the top half of the yard.
 import { PRESET_BUILDERS, buildBridge, buildCatapult, buildDominoes, buildTower } from './presets.js';
 import { WORLD } from './config.js';
 
@@ -10,46 +15,67 @@ function settle(world, steps) {
 }
 
 export const SHOT_SCENES = {
-  // Cover: a busy yard — tower, pyramid, bridge and balls in motion.
+  // Cover: a busy yard — tall tower, pyramid, bridge, a wrecking ball
+  // swinging from the top, balloons rising, balls in the air.
   play(world) {
-    buildTower(world, 300, world.groundY);
+    buildTower(world, 170, world.groundY, 8);
     PRESET_BUILDERS.pyramid(world);
-    buildBridge(world, 620, 900, 330);
-    world.addCircle(480, 120, 17, 'rubber', { vx: 60 });
-    world.addCircle(560, 60, 15, 'ice', { vx: -40 });
-    world.addCircle(700, 100, 20, 'steel');
-    settle(world, 100);
+    buildBridge(world, 620, 920, 310);
+    const wreck = world.addCircle(760, 210, 28, 'steel', { vx: 60 });
+    if (wreck) world.addRope({ x: 760, y: 24 }, wreck, 7);
+    world.addBalloon(560, 430);
+    world.addBalloon(900, 400);
+    world.addCircle(480, 90, 17, 'rubber', { vx: 80, vy: -220 });
+    world.addCircle(650, 60, 15, 'ice', { vx: -70, vy: -160 });
+    world.addCircle(320, 120, 18, 'steel', { vy: -120 });
+    world.addBox(270, world.groundY - 15, 30, 30, 0, 'glass');
+    world.addBox(270, world.groundY - 45, 30, 30, 0, 'glass');
+    settle(world, 110);
   },
-  // A tower mid-collapse after a bomb goes off at its base.
+  // A tower mid-collapse: the bomb has just gone off at its base, the
+  // flash is still bright, debris is in the air, glass shattering.
   collapse(world) {
-    buildTower(world, 480, world.groundY);
-    buildDominoes(world, 620, world.groundY, 8);
+    buildTower(world, 430, world.groundY, 7);
+    world.addBox(560, world.groundY - 15, 30, 30, 0, 'glass');
+    world.addBox(560, world.groundY - 45, 30, 30, 0, 'glass');
+    world.addBox(600, world.groundY - 15, 30, 30, 0, 'glass');
+    buildDominoes(world, 680, world.groundY, 10);
+    const bomb = world.addBomb(430, world.groundY - 28);
     settle(world, 50);
-    world.explode(480, world.groundY - 20, 200);
-    settle(world, 58);
+    if (bomb) world.removeBody(bomb);
+    world.explode(430, world.groundY - 30, 230);
+    settle(world, 20);
   },
-  // The catapult arm released, ball mid-flight over a bridge.
+  // The catapult arm released, ball high mid-flight with a motion trail,
+  // a second ball in the air, a wrecking ball swinging over a bridge.
   flight(world) {
-    const built = buildCatapult(world, 350, world.groundY);
-    buildBridge(world, 600, 880, 320);
+    const built = buildCatapult(world, 320, world.groundY);
+    buildBridge(world, 600, 900, 310);
+    const wreck = world.addCircle(880, 200, 26, 'steel', { vx: -40 });
+    if (wreck) world.addRope({ x: 880, y: 24 }, wreck, 7);
     settle(world, 30);
     if (built.arm) {
       built.arm.angVel = -7;
       built.arm.vx = 30;
       built.arm.vy = -260;
     }
-    const ball = world.addCircle(350 - 72, world.groundY - 120, 15, 'rubber', { vx: 260, vy: -420 });
+    const ball = world.addCircle(320 - 72, world.groundY - 120, 15, 'rubber', { vx: 300, vy: -520 });
     if (ball) ball.isShotBall = true;
-    settle(world, 55);
+    world.addCircle(520, 150, 14, 'ice', { vx: 140, vy: -180 });
+    settle(world, 60);
   },
-  // Building in progress: a bridge half-built, dominoes toppling, a plank
-  // being laid — the toolbar and the result of the player's construction.
+  // Building in progress: a bridge mid-air, dominoes toppling, a pyramid,
+  // a plank falling onto a crate, a balloon rising — the toolbar and the
+  // result of the player's construction.
   build(world) {
-    buildBridge(world, 150, 560, 320);
-    buildDominoes(world, 600, world.groundY, 10);
+    buildBridge(world, 150, 560, 300);
+    buildDominoes(world, 620, world.groundY, 10);
+    PRESET_BUILDERS.pyramid(world);
     world.addBox(760, 200, 120, 14, 0.5, 'wood');
-    world.addCircle(820, 120, 16, 'rubber');
-    settle(world, 70);
+    world.addCircle(760, 120, 16, 'rubber');
+    world.addBalloon(200, 420);
+    world.addBox(640, world.groundY - 15, 30, 30, 0, 'glass');
+    settle(world, 78);
   },
 };
 

@@ -3,12 +3,13 @@
 // and a wrecking-ball pendulum. All built from the world's own primitives.
 import { mulberry32 } from './rng.js';
 
-export function buildTower(world, cx, baseY) {
+export function buildTower(world, cx, baseY, rows = 6) {
   const rand = mulberry32(7);
-  const rows = 6;
+  // A taller tower gets a wider base so it stands instead of slumping.
+  const baseW = rows > 6 ? 100 : 84;
   for (let r = 0; r < rows; r++) {
     const y = baseY - 14 - r * 30;
-    const w = 84 - r * 4;
+    const w = baseW - r * 4;
     world.addBox(cx + (rand() - 0.5) * 4, y, w, 26, (rand() - 0.5) * 0.03, r % 2 ? 'wood' : 'steel');
     if (r % 2 === 0) {
       world.addBox(cx - w / 2 - 14, y - 2, 26, 26, 0, 'stone');

@@ -32,15 +32,36 @@ export function drawBackground(ctx, width, height, groundY, time) {
   ctx.fill();
   // Drifting clouds.
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  for (let i = 0; i < 3; i++) {
-    const cx = ((i * 340 + time * 6) % (width + 220)) - 110;
-    const cy = 56 + i * 34;
+  for (let i = 0; i < 5; i++) {
+    const cx = ((i * 240 + time * 6) % (width + 220)) - 110;
+    const cy = 44 + (i % 3) * 36;
     ctx.beginPath();
     ctx.ellipse(cx, cy, 46, 16, 0, 0, Math.PI * 2);
     ctx.ellipse(cx + 30, cy + 5, 34, 13, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Distant hills.
+  // Birds, far away and small.
+  ctx.strokeStyle = 'rgba(70,90,110,0.55)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    const bx = ((i * 397 + time * 18) % (width + 120)) - 60;
+    const by = 92 + i * 26;
+    ctx.beginPath();
+    ctx.moveTo(bx - 8, by);
+    ctx.quadraticCurveTo(bx - 3, by - 6, bx, by);
+    ctx.quadraticCurveTo(bx + 3, by - 6, bx + 8, by);
+    ctx.stroke();
+  }
+  // Distant hills, two layers so the sky is never a flat band.
+  ctx.fillStyle = '#b8e6a4';
+  ctx.beginPath();
+  ctx.moveTo(0, groundY);
+  ctx.quadraticCurveTo(180, groundY - 130, 420, groundY);
+  ctx.quadraticCurveTo(640, groundY - 110, width, groundY);
+  ctx.lineTo(width, groundY + 60);
+  ctx.lineTo(0, groundY + 60);
+  ctx.closePath();
+  ctx.fill();
   ctx.fillStyle = '#9ed68a';
   ctx.beginPath();
   ctx.moveTo(0, groundY);
@@ -63,6 +84,22 @@ export function drawBackground(ctx, width, height, groundY, time) {
 }
 
 function drawBody(ctx, b) {
+  // A motion trail on fast balls, so speed reads in a still image.
+  if (b.shape === 'circle') {
+    const speed = Math.hypot(b.vx, b.vy);
+    if (speed > 260) {
+      const k = 0.14;
+      ctx.strokeStyle = b.color;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = Math.max(3, b.r * 0.45);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(b.x - b.vx * k, b.y - b.vy * k);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
   ctx.save();
   ctx.translate(b.x, b.y);
   ctx.rotate(b.angle);
@@ -181,6 +218,16 @@ function drawSpring(ctx, world, s) {
 export function drawWorld(ctx, world, ui = {}) {
   const { width, height, groundY } = world;
   drawBackground(ctx, width, height, groundY, world.time);
+  // The explosion flash, while it lasts.
+  if (world.flash > 0) {
+    const f = world.flash;
+    const flash = ctx.createRadialGradient(world.flashX, world.flashY, 4, world.flashX, world.flashY, 190);
+    flash.addColorStop(0, `rgba(255,240,180,${0.95 * f})`);
+    flash.addColorStop(0.4, `rgba(255,160,60,${0.55 * f})`);
+    flash.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = flash;
+    ctx.fillRect(world.flashX - 200, world.flashY - 200, 400, 400);
+  }
   // Ropes and springs under the bodies.
   ctx.strokeStyle = '#8f7339';
   ctx.lineWidth = 2;

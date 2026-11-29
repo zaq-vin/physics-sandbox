@@ -6,6 +6,7 @@ import { drawWorld } from './render.js';
 import { Input } from './input.js';
 import { SoundBank } from './audio.js';
 import { stageShot } from './shots.js';
+import { mulberry32 } from './rng.js';
 import { GRAVITY_MODES, MATERIALS, PRESETS, TOOLS, WORLD } from './config.js';
 import { PRESET_BUILDERS } from './presets.js';
 
@@ -185,6 +186,10 @@ function frame(now) {
 const params = new URLSearchParams(window.location.search);
 const shot = params.get('shot');
 if (shot) {
+  // Seed the one unseeded source of randomness (explosion and shatter
+  // particles) so a screenshot scene replays exactly, shot after shot.
+  const seed = parseInt(params.get('seed') ?? '1', 10);
+  Math.random = mulberry32(Number.isFinite(seed) ? seed : 1);
   buildToolbar();
   stageShot(world, shot);
   drawWorld(ctx, world, { tool: 'grab', mouse: { x: 0, y: 0 }, dragStart: null, grab: null });

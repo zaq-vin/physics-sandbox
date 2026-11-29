@@ -80,6 +80,9 @@ export class World {
     this.gravityScale = 1;
     this.wind = 0;
     this.time = 0;
+    this.flash = 0;
+    this.flashX = 0;
+    this.flashY = 0;
     this.stats = { collisions: 0, shattered: 0, exploded: 0 };
     this.ground = makeBody('box', width / 2, groundY + 30, { w: width + 400, h: 60, material: 'stone', isStatic: true, color: '#5b4a35', dark: '#46382a' });
     this.leftWall = makeBody('box', -30, height / 2, { w: 60, h: height * 2, material: 'stone', isStatic: true, color: '#5b4a35', dark: '#46382a' });
@@ -186,6 +189,7 @@ export class World {
     this.springs = [];
     this.links = [];
     this.particles = [];
+    this.flash = 0;
   }
 
   dynamicBodies() {
@@ -391,6 +395,9 @@ World.prototype.spawnParticles = function spawnParticles(x, y, opts = {}) {
 
 World.prototype.explode = function explode(x, y, radius = 170) {
   this.stats.exploded++;
+  this.flash = 1;
+  this.flashX = x;
+  this.flashY = y;
   this.spawnParticles(x, y, { count: 42, speed: 420, life: 0.9, size: 4, colors: ['#ffd166', '#ff6b35', '#f7fff7', '#8d99a6'] });
   this.spawnParticles(x, y, { count: 16, speed: 90, life: 1.4, size: 7, colors: ['#9aa0a6', '#6b7280'], grav: -60 });
   for (const b of this.bodies) {
@@ -442,22 +449,39 @@ World.prototype.solveSprings = function solveSprings(dt) {
 };
 
 World.prototype.solveLinks = function solveLinks() {
+  // Links are ropes (and the catapult's fixed pivot): they only resist
+  // being stretched, never being slack. Two things the old solver got
+  // wrong: it split the correction by inverse mass, so a heavy ball on
+  // light rope nodes barely moved and the rope stretched until the ball
+  // hit the floor; and it never touched velocity, so the ball kept
+  // accelerating away while the rope was taut. Now the pair shares the
+  // correction equally (a fixed anchor never moves), and while a rope is
+  // taut the separating velocity along it is removed, so a wrecking ball
+  // hangs and swings instead of falling through its own rope.
   for (const link of this.links) {
     const a = link.a, b = link.b;
-    const ax = a.fixed ? a.x : a.x;
-    const ay = a.fixed ? a.y : a.y;
-    const dx = b.x - ax, dy = b.y - ay;
+    const dx = b.x - a.x, dy = b.y - a.y;
     const len = Math.hypot(dx, dy);
-    if (len === 0) continue;
-    const diff = (len - link.rest) / len;
-    const invA = a.fixed ? 0 : a.invMass;
-    const invB = b.invMass;
-    const sum = invA + invB;
+    if (len === 0 || len <= link.rest) continue;
+    const nx = dx / len, ny = dy / len;
+    const wA = a.fixed ? 0 : 1;
+    const wB = 1;
+    const sum = wA + wB;
     if (sum === 0) continue;
+    const diff = (len - link.rest) / len;
     const corrX = dx * diff, corrY = dy * diff;
-    if (!a.fixed) { a.x += corrX * (invA / sum); a.y += corrY * (invA / sum); }
-    b.x -= corrX * (invB / sum);
-    b.y -= corrY * (invB / sum);
+    if (!a.fixed) { a.x += corrX * (wA / sum); a.y += corrY * (wA / sum); }
+    b.x -= corrX * (wB / sum);
+    b.y -= corrY * (wB / sum);
+    const avx = a.fixed ? 0 : (a.vx ?? 0), avy = a.fixed ? 0 : (a.vy ?? 0);
+    const rvx = (b.vx ?? 0) - avx, rvy = (b.vy ?? 0) - avy;
+    const vn = rvx * nx + rvy * ny;
+    if (vn > 0) {
+      const ix = vn * nx, iy = vn * ny;
+      if (!a.fixed) { a.vx = (a.vx ?? 0) + ix * (wA / sum); a.vy = (a.vy ?? 0) + iy * (wA / sum); }
+      b.vx -= ix * (wB / sum);
+      b.vy -= iy * (wB / sum);
+    }
   }
 };
 
@@ -538,5 +562,7 @@ World.prototype.step = function step(dt) {
       p.vx *= 0.99;
     }
     this.particles = this.particles.filter((p) => p.life < p.max && p.y < this.height + 40);
+    // The explosion flash fades fast so a shot catches it bright.
+    this.flash = Math.max(0, this.flash - h * 1.6);
   }
 };
