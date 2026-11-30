@@ -18,16 +18,17 @@ export const SHOT_SCENES = {
   // Cover: a busy yard — tall tower, pyramid, bridge, a wrecking ball
   // swinging from the top, balloons rising, balls in the air.
   play(world) {
-    buildTower(world, 170, world.groundY, 8);
+    buildTower(world, 170, world.groundY, 10);
     PRESET_BUILDERS.pyramid(world);
     buildBridge(world, 620, 920, 310);
     const wreck = world.addCircle(760, 210, 28, 'steel', { vx: 60 });
     if (wreck) world.addRope({ x: 760, y: 24 }, wreck, 7);
-    world.addBalloon(560, 430);
-    world.addBalloon(900, 400);
+    world.addBalloon(560, 300);
+    world.addBalloon(900, 260);
     world.addCircle(480, 90, 17, 'rubber', { vx: 80, vy: -220 });
     world.addCircle(650, 60, 15, 'ice', { vx: -70, vy: -160 });
     world.addCircle(320, 120, 18, 'steel', { vy: -120 });
+    world.addCircle(820, 70, 16, 'rubber', { vx: -120, vy: -80 });
     world.addBox(270, world.groundY - 15, 30, 30, 0, 'glass');
     world.addBox(270, world.groundY - 45, 30, 30, 0, 'glass');
     settle(world, 110);
@@ -35,16 +36,20 @@ export const SHOT_SCENES = {
   // A tower mid-collapse: the bomb has just gone off at its base, the
   // flash is still bright, debris is in the air, glass shattering.
   collapse(world) {
-    buildTower(world, 430, world.groundY, 7);
+    buildTower(world, 430, world.groundY, 8);
     world.addBox(560, world.groundY - 15, 30, 30, 0, 'glass');
     world.addBox(560, world.groundY - 45, 30, 30, 0, 'glass');
     world.addBox(600, world.groundY - 15, 30, 30, 0, 'glass');
-    buildDominoes(world, 680, world.groundY, 10);
+    world.addBox(320, world.groundY - 15, 30, 30, 0, 'glass');
+    world.addBox(320, world.groundY - 45, 30, 30, 0, 'glass');
+    buildDominoes(world, 680, world.groundY, 12);
+    world.addBalloon(850, 150);
+    world.addCircle(200, 100, 16, 'rubber', { vx: 90, vy: -60 });
     const bomb = world.addBomb(430, world.groundY - 28);
     settle(world, 50);
     if (bomb) world.removeBody(bomb);
     world.explode(430, world.groundY - 30, 230);
-    settle(world, 20);
+    settle(world, 10);
   },
   // The catapult arm released, ball high mid-flight with a motion trail,
   // a second ball in the air, a wrecking ball swinging over a bridge.
@@ -59,9 +64,11 @@ export const SHOT_SCENES = {
       built.arm.vx = 30;
       built.arm.vy = -260;
     }
-    const ball = world.addCircle(320 - 72, world.groundY - 120, 15, 'rubber', { vx: 300, vy: -520 });
+    const ball = world.addCircle(320 - 72, world.groundY - 120, 22, 'rubber', { vx: 340, vy: -560 });
     if (ball) ball.isShotBall = true;
     world.addCircle(520, 150, 14, 'ice', { vx: 140, vy: -180 });
+    world.addCircle(700, 110, 18, 'ice', { vx: -160, vy: -200 });
+    world.addBalloon(150, 180);
     settle(world, 60);
   },
   // Building in progress: a bridge mid-air, dominoes toppling, a pyramid,
@@ -69,11 +76,13 @@ export const SHOT_SCENES = {
   // result of the player's construction.
   build(world) {
     buildBridge(world, 150, 560, 300);
-    buildDominoes(world, 620, world.groundY, 10);
+    buildDominoes(world, 620, world.groundY, 12);
     PRESET_BUILDERS.pyramid(world);
     world.addBox(760, 200, 120, 14, 0.5, 'wood');
+    world.addBox(700, 140, 100, 14, -0.4, 'wood');
     world.addCircle(760, 120, 16, 'rubber');
-    world.addBalloon(200, 420);
+    world.addBalloon(120, 180);
+    world.addCircle(850, 90, 15, 'ice', { vx: -100, vy: -40 });
     world.addBox(640, world.groundY - 15, 30, 30, 0, 'glass');
     settle(world, 78);
   },

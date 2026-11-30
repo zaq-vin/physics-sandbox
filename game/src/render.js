@@ -88,10 +88,10 @@ function drawBody(ctx, b) {
   if (b.shape === 'circle') {
     const speed = Math.hypot(b.vx, b.vy);
     if (speed > 260) {
-      const k = 0.14;
+      const k = 0.22;
       ctx.strokeStyle = b.color;
-      ctx.globalAlpha = 0.45;
-      ctx.lineWidth = Math.max(3, b.r * 0.45);
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = Math.max(3, b.r * 0.5);
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(b.x - b.vx * k, b.y - b.vy * k);
@@ -208,7 +208,7 @@ function drawSpring(ctx, world, s) {
   ctx.moveTo(pa.x, pa.y);
   for (let i = 1; i < coils; i++) {
     const t = i / coils;
-    const off = (i % 2 === 0 ? 7 : -7);
+    const off = (i % 2 === 0 ? 5 : -5);
     ctx.lineTo(pa.x + dx * t + px * off, pa.y + dy * t + py * off);
   }
   ctx.lineTo(pb.x, pb.y);

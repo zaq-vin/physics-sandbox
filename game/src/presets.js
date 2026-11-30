@@ -35,11 +35,11 @@ export function buildBridge(world, x0, x1, y) {
     if (!plank) break;
     if (!first) first = plank;
     last = plank;
-    if (prev) world.addSpring(prev, plank, { rest: gap, stiffness: 7000, damping: 800 });
+    if (prev) world.addSpring(prev, plank, { rest: gap, stiffness: 14000, damping: 1000 });
     prev = plank;
   }
-  if (first) world.addSpring(null, first, { anchor: { x: x0 + 4, y }, pointB: { x: -(gap - 6) / 2, y: 0 }, rest: 8, stiffness: 12000, damping: 800 });
-  if (last) world.addSpring(null, last, { anchor: { x: x1 - 4, y }, pointB: { x: (gap - 6) / 2, y: 0 }, rest: 8, stiffness: 12000, damping: 800 });
+  if (first) world.addSpring(null, first, { anchor: { x: x0 + 4, y }, pointB: { x: -(gap - 6) / 2, y: 0 }, rest: 8, stiffness: 20000, damping: 1000 });
+  if (last) world.addSpring(null, last, { anchor: { x: x1 - 4, y }, pointB: { x: (gap - 6) / 2, y: 0 }, rest: 8, stiffness: 20000, damping: 1000 });
   // A ball rolls across to prove the bridge holds (until it does not).
   world.addCircle(x0 + 30, y - 60, 16, 'rubber', { vx: 60 });
   return { label: 'Bridge' };
@@ -64,7 +64,7 @@ export function buildDominoes(world, x0, y, count = 12) {
     world.addBox(x0 + i * 30, y - 21, 8, 42, 0, i % 3 === 0 ? 'rubber' : 'wood');
   }
   // The first domino gets a nudge from a rolling ball.
-  world.addCircle(x0 - 46, y - 16, 15, 'steel', { vx: 150 });
+  world.addCircle(x0 - 46, y - 16, 15, 'steel', { vx: 200 });
   return { label: 'Domino run' };
 }
 
